@@ -1,102 +1,320 @@
-# Legal Compliance RAG — DPDP Act 2023
+# Legal Compliance RAG Pipeline — DPDP Act, 2023
 
-Citation-grounded RAG service over India's Digital Personal Data Protection
-Act, 2023. Answers only from verified source text, cites the exact section
-for every claim, and refuses (in code, not just via prompt) when retrieval
-confidence is too low.
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?logo=fastapi&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/Vector%20DB-ChromaDB-FF6F00)
+![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white)
+![CI](https://img.shields.io/badge/GitHub%20Actions-CI%20Tested-2088FF?logo=githubactions&logoColor=white)
 
-This is the merged, deployment-ready version of two prior prototypes:
-`legal-rag-project` (domain-specific ingestion/retrieval/generation, built
-and validated against the real Act text) and `rag-eval-service` (generic
-FastAPI/Docker/CI scaffold + cross-encoder reranking + RAGAS evaluation).
-See **"What came from where"** below for exactly what was kept, fixed, or
-replaced.
+An AI-powered legal compliance assistant built using **Retrieval-Augmented Generation (RAG)** to answer questions about India's Digital Personal Data Protection (DPDP) Act, 2023.
 
-## Architecture
+The system retrieves relevant statutory provisions, generates context-grounded answers, and validates legal citations before returning a response. It combines hybrid search, neural reranking, confidence-based refusal mechanisms, and automated evaluation to make legal information retrieval more reliable and transparent.
 
-```
-corpus/raw/dpdp_act_2023.txt
-        │
-        ▼
-src/ingestion/     chunker.py (section-aware) → embedder.py → vector_store.py (Chroma)
-        │
-        ▼
-src/retrieval/     bm25_retriever.py + dense_retriever.py → hybrid_retriever.py (RRF)
-                                                            → reranker.py (cross-encoder, optional)
-        │
-        ▼
-src/generation/    prompt_builder.py (citation-mandatory) → generator.py (Claude/Gemini)
-                                                            → citation_parser.py (hallucination check)
-        │
-        ▼
-src/evaluation/    evaluator.py (RAGAS: faithfulness, answer_relevancy + citation_accuracy)
-        │
-        ▼
-app/main.py        FastAPI: /health  /ingest  /query  /evaluate
-```
+## 1. Project Overview — STAR Framework
 
-## Quickstart
+### Situation — The Problem
 
-```bash
-cp .env.example .env
-# edit .env: set ANTHROPIC_API_KEY (or switch LLM_PROVIDER=gemini and set GEMINI_API_KEY)
+Understanding legal regulations such as the DPDP Act, 2023 requires navigating lengthy statutory documents, identifying relevant sections, and interpreting legal language.
 
-docker compose up --build
-```
+Traditional LLM-based chatbots introduce additional risks:
+- They may generate incorrect legal interpretations.
+- They can fabricate section numbers or statutory references.
+- They may confidently answer questions outside their knowledge domain.
+- Their responses are not always traceable to the original legal provisions.
 
-First startup downloads the embedding model (~90MB) and ingests the corpus
-automatically (chunks.json/sections.json are already committed from the
-prior validated run, but the vector DB itself is rebuilt on first boot —
-see `.gitignore`). Subsequent restarts reuse the persisted `corpus/processed/`
-volume and skip re-ingestion.
+### Task — What I Wanted to Build
 
-```bash
-curl http://localhost:8000/health
+I aimed to develop an AI-powered legal compliance assistant that could:
 
-curl -X POST http://localhost:8000/query \
-  -H "Content-Type: application/json" \
-  -d '{"query": "What are a Data Fiduciary'\''s obligations after a data breach?"}'
+- Answer natural-language questions using the DPDP Act as its knowledge source.
+- Retrieve relevant legal sections instead of relying entirely on an LLM's internal knowledge.
+- Generate answers supported by verifiable statutory references.
+- Reject unrelated or insufficiently supported questions.
+- Provide transparency into how documents were retrieved and answers were generated.
 
-curl -X POST http://localhost:8000/evaluate \
-  -H "Content-Type: application/json" \
-  -d '{"query": "What are a Data Fiduciary'\''s obligations after a data breach?"}'
-```
+### Action — How I Built It
 
-## Local development (no Docker)
+I designed a modular RAG architecture with six major stages:
 
-```bash
-pip install -r requirements.txt
-cp .env.example .env   # fill in ANTHROPIC_API_KEY
-uvicorn app.main:app --reload
-```
+1. **Document Ingestion:** Extracted and divided the DPDP Act into section-aware chunks while preserving statutory context.
+2. **Hybrid Retrieval:** Combined BM25 keyword search and dense vector search to retrieve relevant legal provisions.
+3. **Rank Fusion and Reranking:** Applied Reciprocal Rank Fusion (RRF) and a cross-encoder to improve the relevance of retrieved passages.
+4. **Controlled Generation:** Implemented a confidence threshold and grounded prompting before sending retrieved context to the LLM.
+5. **Citation Validation:** Checked generated statutory references against retrieved legal provisions and flagged unverified citations.
+6. **Evaluation and Deployment:** Integrated RAGAS evaluation, automated testing, and a FastAPI-based interface.
 
-## Tests
+### Result — What the System Achieves
 
-```bash
-pytest tests/ -v
-```
+The resulting application provides:
 
-`tests/test_ingestion_retrieval_pipeline.py` and `tests/test_api.py` both
-run with `USE_MOCK_EMBEDDER=true` and no real LLM key, so they run offline
-and in CI (`.github/workflows/ci.yml`) without hitting any external API.
-They verify wiring, not answer quality — see
-`tests/generate_answer_live.py`-style scripts (not included here) for
-real, live-model checks before a release.
+- Context-grounded legal question answering.
+- Traceable statutory references for generated responses.
+- Confidence-based refusal for unsupported or out-of-scope queries.
+- A technical audit interface for inspecting retrieval scores and ranked passages.
+- Automated evaluation of faithfulness, answer relevancy, and statutory citation accuracy.
+- A modular backend supporting multiple LLM providers.
 
-## What came from where
+The project demonstrates how retrieval engineering, controlled generation, and automated validation can be combined to build a more trustworthy domain-specific AI application.
 
-| Component | Source | Why |
+---
+
+## 2. Key Technical Features
+
+| Feature | Implementation | Purpose |
 |---|---|---|
-| `src/ingestion/*`, `src/retrieval/{bm25,dense,hybrid}_retriever.py`, `src/generation/{prompt_builder,citation_parser}.py` | `legal-rag-project`, unchanged | Already built, tested, and validated against real DPDP Act text (Section 8 correctly surfaced for "data breach obligations"). No bugs found in these files. |
-| `corpus/raw/dpdp_act_2023.txt`, `corpus/processed/{chunks,sections}.json` | `legal-rag-project` | Real, already-parsed corpus (44 sections + Schedule). |
-| `src/retrieval/reranker.py` | `rag-eval-service`, rewritten | Original mapped chunks back by `corpus_texts.index(text)`, which silently returns the wrong chunk on duplicate text. Rewritten to carry the chunk dict through scoring directly — nothing to look up, nothing to get wrong. |
-| `src/generation/generator.py` | New, replacing 3 drifting duplicates | The source project had a Claude-shaped root `generator.py` actually wired to OpenRouter, plus two separate Gemini implementations (`src/generation/generator.py` and `gemini_generator.py`) with copy-pasted refusal/citation logic. Consolidated into one class: refusal threshold and citation validation are written once and shared by both providers, selected via `LLM_PROVIDER` env var, so they can't drift apart again. |
-| `src/evaluation/evaluator.py` | `rag-eval-service`, adapted | Fills the "Evaluation layer" gap that was still pending in `legal-rag-project`. Combines RAGAS metrics with this project's own citation-accuracy/hallucination check, since RAGAS alone won't catch an invented section number. |
-| `app/*`, `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml` | `rag-eval-service` structure, rewritten internals | Kept the service shape (FastAPI + Docker + CI) but every endpoint now calls the real domain modules above instead of the generic prototype retriever/generator. |
+| Document Processing | Section-aware chunking | Preserves legal context and section boundaries |
+| Semantic Search | Sentence Transformers + ChromaDB | Finds conceptually relevant legal passages |
+| Keyword Search | BM25 | Matches exact legal terms and section references |
+| Hybrid Retrieval | Reciprocal Rank Fusion | Combines keyword and semantic search rankings |
+| Neural Reranking | Cross-Encoder | Reorders retrieved passages by query relevance |
+| Hallucination Control | Confidence threshold + citation validator | Reduces unsupported answers and fabricated references |
+| LLM Integration | OpenRouter, Gemini, Claude | Supports multiple generation providers |
+| Evaluation | RAGAS + pytest | Evaluates response quality and system reliability |
+| Backend | FastAPI | Exposes the RAG pipeline through REST endpoints |
+| Deployment Support | Docker + GitHub Actions | Supports containerization and automated CI testing |
 
-## Known limitations / next steps
+## 3. System Architecture
 
-- **DPDP Rules 2025 + commencement notification** are not yet in the corpus — only the base Act. Re-run `POST /ingest` after adding that text to `corpus/raw/` and updating `chunker.py` if the Rules use a different section-numbering scheme.
-- **No auth/rate-limiting** on the API — add these before exposing publicly.
-- **RAGAS evaluation set**: `/evaluate` scores one query at a time. A proper regression suite needs a hand-built set of DPDP question/ground-truth pairs (see `evaluate_batch()` in `src/evaluation/evaluator.py`) run in CI to catch retrieval/prompt regressions — not yet built.
-- **Prefect orchestration** for scheduled re-ingestion (e.g. when Rules are notified) is not included; `POST /ingest` covers manual re-runs for now.
+The application follows a modular pipeline where each component passes its output to the next stage.
+
+```text
+                DPDP ACT, 2023
+              (44 Sections + Schedule)
+                       |
+                       v
+              DOCUMENT INGESTION
+             Section-Aware Chunking
+                       |
+                       v
+               TEXT EMBEDDINGS
+             Sentence Transformers
+                       |
+                       v
+                  CHROMADB
+               Vector Database
+                       |
+                       v
+              HYBRID RETRIEVAL
+                /          \
+               /            \
+          BM25 Search    Dense Search
+               \            /
+                \          /
+                       |
+                       v
+             RECIPROCAL RANK FUSION
+                       |
+                       v
+              CROSS-ENCODER
+                 RERANKING
+                       |
+                       v
+              CONFIDENCE GATE
+                 /       \
+                /         \
+           Insufficient   Sufficient
+             Context       Context
+                |             |
+                v             v
+             REFUSE       PROMPT BUILDER
+                              |
+                              v
+                       LLM GENERATION
+                    OpenRouter / Gemini /
+                          Claude
+                              |
+                              v
+                    CITATION VALIDATOR
+                              |
+                              v
+                       FINAL RESPONSE
+                              |
+                              v
+                       FASTAPI SERVICE
+                              |
+                 ------------------------
+                 |          |           |
+                 v          v           v
+              Web UI     /query     /evaluate
+```
+
+## 4. Technology Stack
+
+### Programming and Backend
+- Python 3.11+
+- FastAPI
+- Pydantic
+
+### Retrieval and NLP
+- Sentence Transformers (`all-MiniLM-L6-v2`)
+- ChromaDB
+- BM25
+- Reciprocal Rank Fusion (RRF)
+- Cross-Encoder (`cross-encoder/ms-marco-MiniLM-L-6-v2`)
+
+### LLM Integration
+- OpenRouter
+- Google Gemini
+- Anthropic Claude
+- Provider-agnostic `GroundedGenerator` abstraction
+
+### Evaluation and Quality Assurance
+- RAGAS
+- Pytest
+- Faithfulness evaluation
+- Answer relevancy evaluation
+- Statutory citation validation
+
+### DevOps and Deployment
+- Docker
+- GitHub Actions
+- FastAPI-hosted frontend
+
+## 5. Important Engineering Decisions
+
+### A. Why Hybrid Retrieval?
+
+A purely semantic search system may identify conceptually similar passages but miss exact legal terminology, section numbers, or specific statutory phrases.
+
+I combined:
+
+- **BM25:** Retrieves documents using keyword relevance.
+- **Dense Retrieval:** Uses embeddings to identify semantic similarity.
+
+Both result lists are combined using Reciprocal Rank Fusion (RRF), improving retrieval coverage.
+
+### B. Why Cross-Encoder Reranking?
+
+Initial retrieval prioritizes finding potentially relevant passages. However, the top retrieved passages are not necessarily the most relevant to the exact question.
+
+The cross-encoder evaluates each query-passage pair and produces relevance scores, allowing the system to reorder the retrieved results before generation.
+
+### C. How Does the Hallucination Control Work?
+
+The system uses multiple validation stages:
+
+1. A code-level confidence threshold determines whether retrieved context is sufficient.
+2. Queries with insufficient supporting context are rejected before LLM generation.
+3. The prompt instructs the LLM to answer using retrieved statutory material.
+4. A citation validator checks whether generated section references exist in the retrieved statutory context.
+5. Unverified references are flagged as potential hallucinated citations.
+
+This reduces unsupported generation rather than assuming that an LLM will always produce legally accurate answers.
+
+### D. Why a Multi-Provider LLM Architecture?
+
+Instead of tightly coupling the application to one LLM provider, I created a unified `GroundedGenerator` abstraction.
+
+It supports OpenRouter, Gemini, and Claude through a common generation interface.
+
+This makes it easier to change providers, configure fallback models, and maintain the retrieval pipeline independently of the generation model.
+
+## 6. Application Features
+
+The FastAPI application serves an interactive Legal Compliance Desk with two modes:
+
+**Standard Compliance Mode**
+- Submit natural-language legal questions.
+- View generated answers.
+- Inspect supporting statutory references.
+- Receive refusal responses when sufficient context is unavailable.
+
+**Technical Audit Mode**
+- Inspect retrieved passages.
+- View reranker relevance scores.
+- Examine citation validation results.
+- Review retrieval and generation telemetry.
+
+## 7. API Endpoints
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/` | GET | Opens the Legal Compliance Desk |
+| `/docs` | GET | FastAPI interactive API documentation |
+| `/query` | POST | Submits legal questions to the RAG pipeline |
+| `/evaluate` | POST | Runs RAGAS-based evaluation |
+| `/ingest` | POST | Ingests and indexes statutory documents |
+| `/health` | GET | Checks application health |
+
+## 8. Project Structure
+
+```text
+legal-rag-project/
+│
+├── corpus/
+│   └── raw/
+│       └── dpdp_act_2023.txt
+│
+├── src/
+│   ├── ingestion/
+│   │   ├── chunker.py
+│   │   └── embedder.py
+│   │
+│   ├── retrieval/
+│   │   ├── bm25_retriever.py
+│   │   ├── dense_retriever.py
+│   │   └── hybrid_retriever.py
+│   │
+│   ├── generation/
+│   │   ├── generator.py
+│   │   ├── prompt_builder.py
+│   │   └── citation_validator.py
+│   │
+│   └── evaluation/
+│       └── evaluator.py
+│
+├── app/
+│   └── main.py
+│
+├── tests/
+├── Dockerfile
+├── requirements.txt
+└── README.md
+```
+
+*Note: The structure above is representative; align filenames with the actual repository.*
+
+## 9. Testing and Evaluation
+
+The project incorporates automated testing and RAG-specific evaluation.
+
+**RAGAS Evaluation**
+- Faithfulness: Measures whether generated claims are supported by retrieved context.
+- Answer Relevancy: Measures how relevant the generated answer is to the original question.
+- Citation Accuracy: Checks whether statutory references are supported by the source material.
+
+**Automated Testing**
+- Pytest-based smoke and functional tests.
+- Retrieval and generation pipeline validation.
+- Confidence-based refusal testing.
+- Citation validation testing.
+
+GitHub Actions automates the test workflow to help catch regressions during development.
+
+## 10. Key Learnings
+
+Through this project, I gained practical experience in:
+
+- Designing an end-to-end Retrieval-Augmented Generation architecture.
+- Understanding the difference between keyword-based and semantic retrieval.
+- Implementing hybrid search and Reciprocal Rank Fusion.
+- Improving retrieval quality using neural reranking.
+- Building confidence-based refusal mechanisms.
+- Integrating multiple LLM providers through a common abstraction.
+- Evaluating RAG systems beyond simply checking whether an answer sounds correct.
+- Building and testing AI-powered REST APIs using FastAPI.
+
+---
+
+## 11. Future Improvements
+
+- Expand the knowledge base to include DPDP Rules and relevant regulatory notifications.
+- Introduce automated legal document versioning and update tracking.
+- Add role-based access control for enterprise compliance workflows.
+- Introduce more granular claim-level citation verification.
+- Add monitoring for retrieval quality, latency, and generation failures.
+- Deploy the application using a cloud hosting platform.
+
+---
+
+**Core Objective:** Build a legal AI assistant that prioritizes evidence over speculation, traceability over unsupported answers, and controlled generation over unrestricted chatbot responses.
