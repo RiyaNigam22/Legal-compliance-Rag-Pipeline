@@ -1,0 +1,26 @@
+# --- API service ---
+fastapi>=0.111
+uvicorn[standard]>=0.30
+pydantic-settings>=2.3
+
+# --- Vector store & retrieval ---
+chromadb>=0.5
+rank-bm25>=0.2.2
+sentence-transformers>=3.0   # also provides CrossEncoder for reranking
+
+# --- LLM providers ---
+anthropic>=0.30
+google-genai>=0.3            # only needed if LLM_PROVIDER=gemini
+openai>=1.0                  # only needed if LLM_PROVIDER=openrouter (their API is OpenAI-compatible)
+
+# --- Evaluation ---
+ragas<0.2,>=0.1.9            # pinned: 0.2+ changes the evaluate()/Dataset API used in src/evaluation
+datasets>=2.19
+
+# --- Utilities ---
+python-dotenv>=1.0
+pandas>=2.2
+
+# --- Testing ---
+pytest>=8.0
+httpx>=0.27                  # for FastAPI TestClient

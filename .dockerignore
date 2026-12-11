@@ -1,0 +1,12 @@
+.git
+.github
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+tests/
+.pytest_cache/
+.ruff_cache/
+corpus/processed/chroma_db/
+corpus/processed/chroma_db_test/

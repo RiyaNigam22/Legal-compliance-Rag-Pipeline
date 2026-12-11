@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      USE_MOCK_EMBEDDER: "true"
+      USE_RERANKER: "false"
+      LLM_PROVIDER: "anthropic"
+      ANTHROPIC_API_KEY: "test-key-not-used"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff
+
+      - name: Lint
+        run: ruff check app src tests
+
+      - name: Run tests (mock embedder, no real LLM calls)
+        run: pytest tests/ -v

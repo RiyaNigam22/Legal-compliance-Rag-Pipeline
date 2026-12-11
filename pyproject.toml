@@ -1,0 +1,9 @@
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+# Keep CI focused on real bugs (unused imports/vars, undefined names) rather
+# than nitpicking a project of this size on full style conformance.
+select = ["E9", "F"]
+ignore = ["F401"]

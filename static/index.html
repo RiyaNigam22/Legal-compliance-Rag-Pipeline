@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPDP Act 2023 · Legal Compliance Assistant</title>
+<meta name="description" content="Query the Digital Personal Data Protection Act, 2023 with verified statutory citations.">
+<style>
+:root{
+  --slate-900:#151a25; --slate-800:#1c2331; --slate-700:#2a3347; --slate-500:#6b7790; --slate-300:#b7bfcf;
+  --parch-50:#faf5e9; --parch-100:#f3ead6; --parch-200:#e6d9b9; --parch-400:#bfa970;
+  --ink:#1c1a15; --ink-soft:#4a4538;
+  --brass:#a77c25; --ok:#2e6a4d; --warn:#9a6a10; --bad:#a3362b;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --rail:290px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:16px/1.55 var(--sans);color:var(--ink);background:var(--parch-100);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100%}
+.rail{background:var(--slate-900);color:var(--parch-100);padding:28px 22px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand h1{font:600 1.42rem/1.18 var(--serif);margin:0 0 6px;letter-spacing:.01em}
+.brand p{margin:0;color:var(--slate-300);font-size:.85rem}
+.rail h2{font:600 .75rem/1 var(--mono);color:var(--parch-400);margin:0 0 10px;letter-spacing:.06em;text-transform:uppercase}
+
+.status{display:grid;gap:8px;background:var(--slate-800);border:1px solid var(--slate-700);padding:13px 14px;border-radius:4px}
+.status .row{display:flex;justify-content:space-between;gap:10px;font-size:.86rem}
+.status .row span:first-child{color:var(--slate-300)}
+.status .val{font-family:var(--mono);font-size:.82rem}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--slate-500);margin-right:8px}
+.dot.ok{background:#59c08e;box-shadow:0 0 0 3px rgba(89,192,142,.2)}
+.dot.bad{background:#e0695c;box-shadow:0 0 0 3px rgba(224,105,92,.2)}
+
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.86rem;color:var(--slate-300);cursor:pointer}
+.switch input{appearance:none;width:40px;height:22px;border-radius:11px;background:var(--slate-700);position:relative;cursor:pointer;transition:background .15s;flex:none}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--parch-100);transition:transform .15s}
+.switch input:checked{background:var(--brass)}
+.switch input:checked::after{transform:translateX(18px)}
+.tech-panel{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--slate-700);gap:12px}
+body.tech-mode .tech-panel{display:grid}
+.field label{display:flex;justify-content:space-between;font-size:.82rem;color:var(--slate-300);margin-bottom:4px}
+.field output{font-family:var(--mono);color:var(--parch-100)}
+input[type=range]{width:100%;accent-color:var(--brass)}
+
+.history{display:flex;flex-direction:column;gap:6px;min-height:0}
+.history ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.history button.item{width:100%;text-align:left;background:transparent;border:1px solid var(--slate-700);color:var(--parch-100);padding:9px 11px;border-radius:4px;cursor:pointer;font-size:.84rem;line-height:1.35}
+.history button.item:hover{background:var(--slate-800);border-color:var(--parch-400)}
+.history .meta{display:flex;gap:8px;font:.72rem var(--mono);color:var(--slate-500);margin-top:4px}
+.history .empty{font-size:.84rem;color:var(--slate-500);margin:0}
+.link{background:none;border:0;padding:0;color:var(--parch-400);cursor:pointer;font-size:.8rem;text-decoration:underline;align-self:flex-start}
+
+main{padding:34px clamp(18px,4vw,56px) 64px;max-width:1040px;width:100%}
+.masthead{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.masthead h2{font:600 clamp(1.75rem,3.2vw,2.45rem)/1.1 var(--serif);margin:0;letter-spacing:-.01em}
+.masthead p{margin:6px 0 0;color:var(--ink-soft);max-width:62ch;font-size:.96rem}
+.stamp{font:.78rem var(--mono);border:1px solid var(--ink);padding:5px 10px;border-radius:2px;color:var(--ink-soft);background:var(--parch-50)}
+
+.composer{background:var(--parch-50);border:1px solid var(--parch-200);border-left:5px solid var(--brass);padding:18px 20px;border-radius:3px}
+.composer label.q{font:600 1.05rem var(--serif);display:block;margin-bottom:8px}
+textarea{width:100%;min-height:96px;resize:vertical;padding:12px;background:#fff;border:1px solid var(--parch-400);border-radius:3px;line-height:1.5}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.hint{font-size:.82rem;color:var(--ink-soft)}
+.hint kbd{font:.76rem var(--mono);border:1px solid var(--parch-400);padding:1px 5px;border-radius:3px;background:#fff}
+.btn{background:var(--slate-900);color:var(--parch-100);border:0;padding:11px 22px;border-radius:3px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--slate-700)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);padding:7px 14px;font-size:.85rem}
+.btn.ghost:hover{background:var(--parch-200)}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:transparent;border:1px solid var(--parch-400);border-radius:999px;padding:5px 12px;font-size:.82rem;cursor:pointer;color:var(--ink-soft)}
+.chip:hover{background:var(--parch-200);color:var(--ink)}
+
+#result{margin-top:28px}
+.banner{padding:13px 16px;border-radius:3px;margin-bottom:18px;font-size:.94rem;border:1px solid}
+.banner.err{background:#f6dcd7;border-color:var(--bad);color:#5a1a13}
+.banner.refuse{background:#f3e6c4;border-color:var(--warn);color:#4d3306}
+.banner.halluc{background:#f6dcd7;border-color:var(--bad);color:#5a1a13}
+.banner strong{font-family:var(--serif)}
+.loading{display:flex;gap:12px;align-items:center;padding:22px;color:var(--ink-soft)}
+.spinner{width:20px;height:20px;border-radius:50%;border:3px solid var(--parch-200);border-top-color:var(--brass);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.opinion{background:var(--parch-50);border:1px solid var(--parch-200);padding:clamp(20px,3vw,32px);border-radius:3px}
+.opinion-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--parch-200)}
+.opinion .q{font:italic 1.05rem/1.4 var(--serif);color:var(--ink-soft);margin:0}
+.pill{font:.78rem var(--mono);padding:4px 10px;border-radius:999px;font-weight:600}
+.pill.ok{background:#dcefe5;color:var(--ok);border:1px solid var(--ok)}
+.pill.warn{background:#f5e8c8;color:var(--warn);border:1px solid var(--warn)}
+.pill.bad{background:#f6dcd7;color:var(--bad);border:1px solid var(--bad)}
+
+.opinion h3{font:600 1.3rem var(--serif);margin:0 0 12px}
+.answer{font:1.06rem/1.75 var(--serif);max-width:74ch;white-space:pre-wrap;margin:0}
+.ref{font:600 .86em var(--mono);background:var(--parch-200);border:1px solid var(--parch-400);border-radius:3px;padding:0 5px;cursor:pointer;color:var(--ink)}
+.ref:hover{background:var(--brass);color:#fff}
+
+.cites{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid var(--parch-200)}
+.cites span.lbl{font-size:.86rem;font-weight:600;color:var(--ink-soft)}
+.badge{font:600 .82rem var(--mono);padding:4px 10px;border-radius:3px;border:1px solid var(--ink);background:var(--ink);color:var(--parch-100);cursor:pointer}
+.badge:hover{background:var(--brass);border-color:var(--brass)}
+.badge.bad{background:var(--bad);border-color:var(--bad);cursor:default}
+.badge.none{background:transparent;color:var(--ink-soft);border-style:dashed;cursor:default}
+
+.tech-metrics{display:none;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--parch-400);border:1px solid var(--parch-400);margin-top:18px}
+body.tech-mode .tech-metrics{display:grid}
+.metric{background:#fff;padding:10px 12px}
+.metric dt{font-size:.74rem;color:var(--ink-soft);margin:0 0 3px}
+.metric dd{margin:0;font:600 1.05rem var(--mono)}
+
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+.evidence{margin-top:30px}
+.evidence>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+.evidence h3{font:600 1.32rem var(--serif);margin:0}
+.evidence .note{font-size:.85rem;color:var(--ink-soft)}
+.chunks{display:grid;gap:12px}
+.chunk{background:var(--parch-50);border:1px solid var(--parch-200);border-left:5px solid var(--ok);padding:15px 18px;border-radius:3px;scroll-margin-top:20px}
+.chunk.uncited{border-left-color:var(--parch-400);opacity:.92}
+.chunk.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:#f1dfa4}100%{background:var(--parch-50)}}
+.chunk header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.chunk .sec{font:600 .86rem var(--mono);background:var(--ink);color:var(--parch-100);padding:3px 9px;border-radius:3px}
+.chunk .tag{font:.74rem var(--mono);color:var(--ok);border:1px solid var(--ok);padding:1px 7px;border-radius:3px}
+.chunk .tech-meta{display:none;margin-left:auto;font:.74rem var(--mono);color:var(--ink-soft)}
+body.tech-mode .chunk .tech-meta{display:inline}
+.chunk p{margin:0;font:.98rem/1.68 var(--serif);white-space:pre-wrap}
+.chunk p.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.chunk .more{margin-top:8px}
+
+.toast{position:fixed;bottom:22px;right:22px;background:var(--slate-900);color:var(--parch-100);padding:10px 16px;border-radius:3px;font-size:.88rem;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.railtoggle{display:none}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;padding:20px 18px}
+  .rail .history{display:none}
+  .rail.open .history{display:flex}
+  .railtoggle{display:inline-block}
+}
+@media print{
+  .rail,.composer,.actions,.toast,.chunk .more,.chunk.uncited{display:none!important}
+  .app{display:block} body{background:#fff} .chunk p.clamp{-webkit-line-clamp:unset;display:block}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Workbench controls">
+    <div class="brand">
+      <h1>DPDP Act, 2023<br>Compliance Desk</h1>
+      <p>Statutory research assistant grounded strictly in the Digital Personal Data Protection Act, 2023.</p>
+    </div>
+
+    <section aria-labelledby="h-status">
+      <h2 id="h-status">Corpus status</h2>
+      <div class="status" aria-live="polite">
+        <div class="row"><span>Service</span><span><i class="dot" id="dot"></i><span id="st-state" class="val">checking</span></span></div>
+        <div class="row"><span>Provisions indexed</span><span class="val" id="st-chunks">–</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-mode">
+      <h2 id="h-mode">View mode</h2>
+      <label class="switch">Technical audit details
+        <input id="techmode" type="checkbox">
+      </label>
+      <div class="tech-panel">
+        <div class="field">
+          <label for="topk">Candidate passages <output id="topk-out">5</output></label>
+          <input id="topk" type="range" min="1" max="15" value="5">
+        </div>
+        <label class="switch">Cross-encoder reranker
+          <input id="rerank" type="checkbox" checked>
+        </label>
+      </div>
+    </section>
+
+    <section class="history" aria-labelledby="h-hist">
+      <h2 id="h-hist">Recent queries</h2>
+      <ol id="history"></ol>
+      <button class="link" id="clear-hist" type="button">Clear history</button>
+    </section>
+  </aside>
+
+  <main id="main">
+    <div class="masthead">
+      <div>
+        <h2>Statutory Compliance Inquiry</h2>
+        <p>Every response is restricted to the text of the DPDP Act, 2023. If the statute does not cover a question, the system declines rather than speculating.</p>
+      </div>
+      <span class="stamp" id="stamp">DPDP Act, 2023</span>
+    </div>
+
+    <button class="btn ghost railtoggle" id="railtoggle" type="button" style="margin-bottom:14px">Show history</button>
+
+    <form class="composer" id="form" autocomplete="off">
+      <label class="q" for="query">Enter your legal or compliance question</label>
+      <textarea id="query" name="query" required maxlength="2000" placeholder="For example: What are the general obligations of a Data Fiduciary under Section 8?"></textarea>
+      <div class="bar">
+        <span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to submit</span>
+        <button class="btn" id="submit" type="submit">Ask the Act</button>
+      </div>
+      <div class="samples" id="samples" role="group" aria-label="Sample questions"></div>
+    </form>
+
+    <section id="result" aria-live="polite" aria-busy="false"></section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const HISTORY_KEY = "dpdp-workbench-history-v2";
+  const SAMPLES = [
+    "What are the general obligations of a Data Fiduciary under Section 8?",
+    "When is verifiable parental consent required for children’s data?",
+    "What rights does a Data Principal have under the Act?",
+    "What is the maximum penalty for failing to prevent a personal data breach?",
+    "What are the income tax slabs in India for FY 2026-27?"
+  ];
+  let controller = null;
+  let history = [];
+
+  function el(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid === null || kid === undefined || kid === false) continue;
+      n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return n;
+  }
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.id);
+    toast.id = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  const fmt = (n, d = 2) => (typeof n === "number" && isFinite(n) ? n.toFixed(d) : "–");
+  const secNorm = (s) => String(s).replace(/^section\s*/i, "").trim();
+
+  async function checkHealth() {
+    try {
+      const r = await fetch("/health", { headers: { Accept: "application/json" } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const d = await r.json();
+      const ok = d.status === "ok";
+      $("dot").className = "dot " + (ok ? "ok" : "bad");
+      $("st-state").textContent = ok ? "online" : String(d.status);
+      $("st-chunks").textContent = Number(d.chunks_indexed).toLocaleString();
+      $("stamp").textContent = "DPDP Act, 2023 · " + Number(d.chunks_indexed).toLocaleString() + " provisions";
+    } catch {
+      $("dot").className = "dot bad";
+      $("st-state").textContent = "offline";
+      $("st-chunks").textContent = "–";
+    }
+  }
+
+  function loadHistory() {
+    try { history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { history = []; }
+    if (!Array.isArray(history)) history = [];
+  }
+  function saveHistory() {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 25))); } catch {}
+  }
+  function renderHistory() {
+    const ol = $("history");
+    ol.replaceChildren();
+    if (!history.length) {
+      ol.append(el("li", {}, el("p", { class: "empty", text: "No inquiries yet." })));
+      return;
+    }
+    history.forEach((h) => {
+      const cited = (h.data.cited_sections || []).map(secNorm);
+      const tag = h.data.is_refusal ? "Outside statute" : (cited.length ? "§ " + cited.join(", ") : "Verified");
+      ol.append(el("li", {},
+        el("button", { class: "item", type: "button", onclick: () => { $("query").value = h.query; render(h.data); window.scrollTo({ top: 0, behavior: "smooth" }); } },
+          h.query,
+          el("div", { class: "meta" },
+            el("span", { text: tag }),
+            el("span", { text: new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) })
+          )
+        )
+      ));
+    });
+  }
+
+  function answerNodes(text) {
+    const frag = document.createDocumentFragment();
+    const re = /\b(Sections?|Sec\.|S\.)\s*(\d+[A-Za-z]?(?:\(\d+\))?)/g;
+    let last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) frag.append(text.slice(last, m.index));
+      const num = m[2].replace(/\(.*\)/, "");
+      frag.append(el("button", { class: "ref", type: "button", title: "View Section " + num + " text", onclick: () => jumpTo(num) }, m[0]));
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) frag.append(text.slice(last));
+    return frag;
+  }
+
+  function jumpTo(num) {
+    const target = document.querySelector('.chunk[data-section="' + CSS.escape(secNorm(num)) + '"]');
+    if (!target) { toast("Section " + num + " is not in the displayed provisions"); return; }
+    target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    target.classList.remove("flash");
+    void target.offsetWidth;
+    target.classList.add("flash");
+  }
+
+  function chunkCard(c, i, citedSet) {
+    const sec = secNorm(c.section_number);
+    const isCited = citedSet.has(sec);
+    const text = String(c.chunk_text || "");
+    const long = text.length > 360;
+    const p = el("p", { class: long ? "clamp" : "", text });
+    const card = el("article", { class: "chunk " + (isCited ? "cited" : "uncited"), "data-section": sec, id: "chunk-" + i },
+      el("header", {},
+        el("span", { class: "sec", text: "Section " + sec }),
+        isCited ? el("span", { class: "tag", text: "Cited in opinion" }) : null,
+        el("span", { class: "tech-meta", text: "#" + (i + 1) + " · score " + fmt(c.score, 3) + " · " + (c.method || "") + " · id:" + (c.chunk_id ?? "–") })
+      ),
+      p
+    );
+    if (long) {
+      const btn = el("button", { class: "link more", type: "button", "aria-expanded": "false", onclick: () => {
+        const open = p.classList.toggle("clamp") === false;
+        btn.textContent = open ? "Collapse provision" : "Read full statutory text";
+        btn.setAttribute("aria-expanded", String(open));
+      } }, "Read full statutory text");
+      btn.style.color = "var(--brass)";
+      card.append(btn);
+    }
+    return card;
+  }
+
+  function buildMemo(d) {
+    const lines = [
+      "DIGITAL PERSONAL DATA PROTECTION ACT, 2023 — COMPLIANCE NOTE",
+      "Inquiry: " + d.query,
+      "",
+      d.is_refusal ? "Determination: Outside the scope of the DPDP Act, 2023." : "Statutory Analysis:",
+      d.answer_text,
+      "",
+      "Relied-upon Sections: " + ((d.cited_sections || []).map((s) => "Section " + secNorm(s)).join(", ") || "None"),
+      "",
+      "Statutory Provisions Referenced:"
+    ];
+    (d.retrieved_chunks || []).forEach((c) => {
+      if ((d.cited_sections || []).map(secNorm).includes(secNorm(c.section_number))) {
+        lines.push("--- Section " + secNorm(c.section_number) + " ---", c.chunk_text, "");
+      }
+    });
+    return lines.join("\n");
+  }
+
+  function render(d) {
+    const out = $("result");
+    out.replaceChildren();
+    const cited = (d.cited_sections || []).map(secNorm);
+    const bad = (d.hallucinated_citations || []).map(secNorm);
+    const citedSet = new Set(cited);
+    const acc = typeof d.citation_accuracy === "number" ? d.citation_accuracy : null;
+    const chunks = Array.isArray(d.retrieved_chunks) ? d.retrieved_chunks : [];
+
+    if (d.is_refusal) {
+      out.append(el("div", { class: "banner refuse", role: "note" },
+        el("strong", { text: "Outside Statutory Scope: " }),
+        "The DPDP Act, 2023 does not contain provisions sufficient to answer this inquiry. Rather than speculating, the system declined to generate an opinion."));
+    }
+    if (bad.length) {
+      out.append(el("div", { class: "banner halluc", role: "alert" },
+        el("strong", { text: "Citation Verification Warning: " }),
+        "Section " + bad.join(", ") + " is referenced in the response but was not verified in the retrieved statutory text. Please cross-check manually."));
+    }
+
+    let pillClass = "ok", pillText = "✓ Verified against Act";
+    if (d.is_refusal) { pillClass = "warn"; pillText = "Declined — Outside Scope"; }
+    else if (bad.length) { pillClass = "bad"; pillText = "⚠ Unverified Citation"; }
+
+    const cites = el("div", { class: "cites" }, el("span", { class: "lbl", text: "Statutory Authorities:" }));
+    if (!cited.length) cites.append(el("span", { class: "badge none", text: "No sections cited" }));
+    cited.forEach((s) => cites.append(el("button", { class: "badge", type: "button", title: "Jump to Section " + s, onclick: () => jumpTo(s) }, "Section " + s)));
+    bad.forEach((s) => cites.append(el("span", { class: "badge bad" }, "Section " + s + " (unverified)")));
+
+    const techStrip = el("dl", { class: "tech-metrics" },
+      el("div", { class: "metric" }, el("dt", { text: "Reranker Confidence" }), el("dd", { text: fmt(d.confidence_score, 3) })),
+      el("div", { class: "metric" }, el("dt", { text: "Citation Accuracy" }), el("dd", { text: acc === null ? "N/A" : Math.round(acc * 100) + "%" })),
+      el("div", { class: "metric" }, el("dt", { text: "Passages Retrieved" }), el("dd", { text: String(chunks.length) })),
+      el("div", { class: "metric" }, el("dt", { text: "Model Provider" }), el("dd", { text: d.provider || "–" }))
+    );
+
+    const opinion = el("section", { class: "opinion", "aria-labelledby": "ans-h" },
+      el("div", { class: "opinion-top" },
+        el("p", { class: "q", text: "“" + d.query + "”" }),
+        el("span", { class: "pill " + pillClass, text: pillText })
+      ),
+      el("h3", { id: "ans-h", text: d.is_refusal ? "Determination" : "Compliance Analysis" }),
+      el("p", { class: "answer" }, answerNodes(String(d.answer_text || ""))),
+      cites,
+      techStrip,
+      el("div", { class: "actions" },
+        el("button", { class: "btn ghost", type: "button", onclick: async () => {
+          try { await navigator.clipboard.writeText(buildMemo(d)); toast("Compliance memo copied"); } catch { toast("Copy blocked by browser"); }
+        } }, "Copy compliance memo"),
+        el("button", { class: "btn ghost", type: "button", onclick: () => window.print() }, "Print / Save PDF")
+      )
+    );
+    out.append(opinion);
+
+    // By default show cited provisions first (or top 3 if refusal/none cited); Technical Mode shows all chunks.
+    const visibleChunks = document.body.classList.contains("tech-mode")
+      ? chunks
+      : (cited.length ? chunks.filter((c) => citedSet.has(secNorm(c.section_number))) : chunks.slice(0, 2));
+
+    if (visibleChunks.length) {
+      const ev = el("section", { class: "evidence", "aria-labelledby": "ev-h" },
+        el("header", {},
+          el("h3", { id: "ev-h", text: document.body.classList.contains("tech-mode") ? "All Retrieved Passages (Audit View)" : "Referenced Statutory Provisions" }),
+          el("span", { class: "note", text: "Verbatim text from the Digital Personal Data Protection Act, 2023" })
+        )
+      );
+      const list = el("div", { class: "chunks" });
+      visibleChunks.forEach((c, i) => list.append(chunkCard(c, i, citedSet)));
+      ev.append(list);
+      out.append(ev);
+    }
+  }
+
+  function renderLoading() {
+    $("result").replaceChildren(el("div", { class: "loading" }, el("div", { class: "spinner", "aria-hidden": "true" }), "Reviewing the Digital Personal Data Protection Act, 2023…"));
+  }
+  function renderError(msg) {
+    $("result").replaceChildren(el("div", { class: "banner err", role: "alert" },
+      el("strong", { text: "Unable to complete inquiry: " }), msg));
+  }
+
+  async function run(ev) {
+    ev.preventDefault();
+    const query = $("query").value.trim();
+    if (!query) { $("query").focus(); return; }
+    if (controller) controller.abort();
+    controller = new AbortController();
+    const btn = $("submit");
+    btn.disabled = true;
+    btn.textContent = "Reviewing…";
+    $("result").setAttribute("aria-busy", "true");
+    renderLoading();
+    try {
+      const r = await fetch("/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ query, top_k: Number($("topk").value), use_reranker: $("rerank").checked }),
+        signal: controller.signal
+      });
+      if (!r.ok) {
+        let detail = "";
+        try {
+          const j = await r.json();
+          detail = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail || j);
+        } catch {}
+        throw new Error("Server returned " + r.status + (detail ? ": " + detail : "") + ".");
+      }
+      const data = await r.json();
+      window.__lastData = data;
+      render(data);
+      history = [{ query, at: Date.now(), data }, ...history.filter((h) => h.query !== query)].slice(0, 25);
+      saveHistory();
+      renderHistory();
+    } catch (e) {
+      if (e.name === "AbortError") return;
+      renderError(e instanceof TypeError ? "Could not reach the server. Confirm FastAPI is running and try again." : e.message);
+      checkHealth();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Ask the Act";
+      $("result").setAttribute("aria-busy", "false");
+    }
+  }
+
+  function init() {
+    SAMPLES.forEach((s) => $("samples").append(el("button", { class: "chip", type: "button", onclick: () => { $("query").value = s; $("query").focus(); } }, s)));
+    $("form").addEventListener("submit", run);
+    $("query").addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") $("form").requestSubmit(); });
+    $("topk").addEventListener("input", () => { $("topk-out").textContent = $("topk").value; });
+    $("techmode").addEventListener("change", (e) => {
+      document.body.classList.toggle("tech-mode", e.target.checked);
+      if (window.__lastData) render(window.__lastData);
+    });
+    $("clear-hist").addEventListener("click", () => { history = []; saveHistory(); renderHistory(); });
+    $("railtoggle").addEventListener("click", () => {
+      const rail = document.querySelector(".rail");
+      const open = rail.classList.toggle("open");
+      $("railtoggle").textContent = open ? "Hide history" : "Show history";
+    });
+    loadHistory();
+    renderHistory();
+    checkHealth();
+    setInterval(() => { if (!document.hidden) checkHealth(); }, 30000);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
